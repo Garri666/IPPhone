@@ -1,35 +1,24 @@
-# IP Phone · 局域网对讲与聊天
+<p align="center">
+  <img src="src/view/IP.png" width="150" alt="xjtuse 项目标志，蓝色电话听筒与无线信号">
+</p>
 
-在两台电脑上打开 IP Phone，输入对方的局域网 IPv4 地址，就能邀请对方语音通话、给对方留一段录音，或打开独立的文字聊天窗口。每个桌面客户端都内置接收服务，两端运行同一个程序即可。
+<h1 align="center">IP Phone · 局域网语音与聊天</h1>
 
-[快速开始](#快速开始) · [拨号通话](#拨号通话) · [音频消息](#音频消息) · [在线聊天](#在线聊天) · [网络与排查](#网络与排查) · [源码导览](#源码导览)
+## 功能概述
+
+IP Phone 是一款用 Java Swing 编写的桌面通信工具。局域网中的两台电脑各运行一个客户端，输入对方的 IPv4 地址，就可以打电话、发送录音或通过文字交谈。每个客户端既能发起通信，也能接收来电、音频文件和聊天邀请。
+
+| 功能 | 你可以做什么 |
+| --- | --- |
+| [实时语音通话](#拨号通话) | 按 IP 拨号，等待时可取消；收到来电时可接听或拒绝。通话中可查看音频接收状态、切换静音或挂断。 |
+| [音频消息](#音频消息) | 录好一段话，再发送给在线的对方。接收端会弹窗提醒，并按接收时间保存 WAV 文件，方便稍后收听。 |
+| [在线聊天](#在线聊天) | 发出一对一聊天邀请，对方接受后即可在独立窗口收发文字。窗口显示双方 IP、消息时间和连接状态。 |
+| 服务管理 | 首页显示本机 IP，提供目标 IP 输入框和消息记录；可以启停来电与音频文件的接收服务，文字聊天单独监听。 |
+| [连接诊断](#网络与排查) | 查看本机聊天服务和当前会话状态；已有目标地址时，可测试对方的聊天端口是否可达。 |
+
+[编译与启动](#快速开始) · [端口与故障排查](#网络与排查) · [源码导览](#源码导览)
 
 ![IP Phone 主界面，左侧填写目标 IP 并选择通信方式，右侧显示消息记录](docs/screenshots/home.png)
-
-## 快速开始
-
-准备两台网络互通的电脑，各安装带 `javac` 的 JDK。文字聊天只需要网络，语音通话需要麦克风和扬声器或耳机。以下命令适用于 Windows PowerShell，本次使用 OpenJDK 18.0.2 编译运行。
-
-**1. 获取源码**　已有本地仓库时，直接在仓库根目录打开 PowerShell，进入第 2 步。
-
-```powershell
-git clone https://github.com/Garris-13/IPPhone.git
-cd IPPhone
-```
-
-**2. 编译并启动桌面客户端**　把界面图片与编译后的视图类放在同一目录，程序就能加载首页图标和背景。
-
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-$sources = (Get-ChildItem src -Recurse -Filter *.java).FullName
-javac -encoding UTF-8 -d out $sources
-Copy-Item src/view/*.png out/view/
-java -cp out IPPhone
-```
-
-后续启动只需在仓库根目录运行 `java -cp out IPPhone`。桌面端入口是 [src/IPPhone.java](src/IPPhone.java)。两台电脑都使用此入口，另行启动 `IPPhoneServer` 会与桌面端争用 TCP 8081。
-
-**3. 建立第一次连接**　在电脑 B 的首页查看「本地IP」。在电脑 A 的「目标IP」中填入该地址，点击「在线聊天」，然后在 B 上接受邀请。两端出现聊天窗口后即可发送第一条消息。
 
 ## 拨号通话
 
@@ -56,6 +45,31 @@ java -cp out IPPhone
 ![运行中的聊天窗口，回环测试端发来询问，桌面客户端回复收到了](docs/screenshots/chat.png)
 
 *截图来自 Windows 上运行的 Swing 客户端。来电提示和文字对话由本机回环测试端触发，已验证拒接应答及双向文字收发。音频消息图展示录音前的界面；本次未验证两台实体设备间的录音传输和通话音质。*
+
+## 快速开始
+
+准备两台网络互通的电脑，各安装带 `javac` 的 JDK。文字聊天只需要网络，语音通话需要麦克风和扬声器或耳机。以下命令适用于 Windows PowerShell，本次使用 OpenJDK 18.0.2 编译运行。
+
+**1. 获取源码**　已有本地仓库时，直接在仓库根目录打开 PowerShell，进入第 2 步。
+
+```powershell
+git clone https://github.com/Garris-13/IPPhone.git
+cd IPPhone
+```
+
+**2. 编译并启动桌面客户端**　把界面图片与编译后的视图类放在同一目录，程序就能加载首页图标和背景。
+
+```powershell
+New-Item -ItemType Directory -Force out | Out-Null
+$sources = (Get-ChildItem src -Recurse -Filter *.java).FullName
+javac -encoding UTF-8 -d out $sources
+Copy-Item src/view/*.png out/view/
+java -cp out IPPhone
+```
+
+后续启动只需在仓库根目录运行 `java -cp out IPPhone`。桌面端入口是 [src/IPPhone.java](src/IPPhone.java)。两台电脑都使用此入口，另行启动 `IPPhoneServer` 会与桌面端争用 TCP 8081。
+
+**3. 建立第一次连接**　在电脑 B 的首页查看「本地IP」。在电脑 A 的「目标IP」中填入该地址，点击「在线聊天」，然后在 B 上接受邀请。两端出现聊天窗口后即可发送第一条消息。
 
 ## 网络与排查
 
